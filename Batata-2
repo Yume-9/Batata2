@@ -1,0 +1,57 @@
+#include <AFMotor.h>
+
+// --- Motores ---
+AF_DCMotor motorE(1); // Motor esquerdo na porta M1
+AF_DCMotor motorD(2); // Motor direito na porta M2
+
+// --- Sensores ---
+const int Sensor_Esq = A11; 
+const int Sensor_Dir = A12; 
+int Valor_Esq = 0;
+int Valor_Dir = 0;
+
+void setup() {
+  // Configura velocidades iniciais
+  motorE.setSpeed(0);
+  motorD.setSpeed(0);
+
+  // Todos os motores parados no início
+  motorE.run(RELEASE);
+  motorD.run(RELEASE);
+}
+
+void loop() {
+  // Lê sensores
+  Valor_Esq = analogRead(Sensor_Esq);
+  Valor_Dir = analogRead(Sensor_Dir);
+
+  // --- Lógica de seguidor de linha ---
+  if ((Valor_Esq > 700) && (Valor_Dir > 700)) {
+    // Ambos sensores na linha -> segue reto
+    motorE.setSpeed(150);
+    motorD.setSpeed(150);
+    motorE.run(FORWARD);
+    motorD.run(FORWARD);
+  }
+  else if ((Valor_Esq < 700) && (Valor_Dir > 700)) {
+    // Linha só no sensor direito -> vira direita
+    motorE.setSpeed(0);
+    motorD.setSpeed(200);
+    motorE.run(RELEASE);
+    motorD.run(FORWARD);
+  }
+  else if ((Valor_Esq > 700) && (Valor_Dir < 700)) {
+    // Linha só no sensor esquerdo -> vira esquerda
+    motorE.setSpeed(200);
+    motorD.setSpeed(0);
+    motorE.run(FORWARD);
+    motorD.run(RELEASE);
+  }
+  else {
+    // Nenhum sensor detecta linha -> para
+    motorE.setSpeed(0);
+    motorD.setSpeed(0);
+    motorE.run(RELEASE);
+    motorD.run(RELEASE);
+  }
+}
